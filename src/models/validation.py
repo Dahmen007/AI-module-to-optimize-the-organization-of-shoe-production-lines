@@ -4,6 +4,19 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 import os
 from matplotlib import pyplot as plt
 import seaborn as sns
+import mlflow
+import mlflow.sklearn
+import os
+import yaml
+
+
+
+
+
+def load_config():
+    with open("config.yaml", "r") as f:
+        return yaml.safe_load(f)
+    
 
 def validate_final_model(val_path, model_path):
     
@@ -14,15 +27,13 @@ def validate_final_model(val_path, model_path):
     X_val = df.drop(columns=['Final Status'])
     y_val = df['Final Status']
 
-
+    '''
     # Load the scaler saved by training.py
     scaler = joblib.load('Models/scaler.pkl')
         
     # USE .transform(), NOT .fit_transform()!
     # You want to use the training rules, not create new ones.
-    X_val = scaler.transform(X_val)
-
-
+    X_val = scaler.transform(X_val)'''
 
 
     # 2. Final Prediction
@@ -62,6 +73,34 @@ def validate_final_model(val_path, model_path):
 
 
 
+    mlflow.set_experiment("LeanTex_Model_Development_decision_tree")
+    # 2. Get the active Run ID from the file created in training
+    with open("requirements_2/run_id_2.txt", "r") as f:
+        active_run_id = f.read().strip()
+
+        # 3. Resume the run instead of starting a new one
+        with mlflow.start_run(run_id=active_run_id):
+        # 4. Log your validation/test metrics
+            mlflow.log_metric("accuracy", acc)
+        
+            # Log your artifact (The path in dvc.yaml)
+            mlflow.log_artifact("Models/validation_confusion_matrix.png")
+            mlflow.log_artifact("Models/classification_report_validation.txt")
+
+
+
+
+    '''with mlflow.start_run(run_name="Final_Validation_Run"):
+        # Log metrics
+        mlflow.log_metric("final_validation_accuracy", acc)
+        
+        # Log confusion matrix image
+        mlflow.log_artifact('Models/validation_confusion_matrix.png')
+        
+        # Log classification report text file
+        mlflow.log_artifact('Models/classification_report_validation.txt')'''
+
+
 
 
 def main():
@@ -71,6 +110,8 @@ def main():
     print("--- Starting Final Validation ---")
     validate_final_model(VAL_DATA, MODEL_FILE)
     print("--- Validation Process Finished ---")
+
+
 
 if __name__ == "__main__":
     main()

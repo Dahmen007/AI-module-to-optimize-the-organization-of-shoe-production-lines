@@ -1,0 +1,34 @@
+stages:
+  split:
+    cmd: python src/data/split_data.py
+    deps:
+      - src/data/split_data.py
+      - Data/production_time_final_results.csv
+      - config.yaml
+ 
+
+  train:
+    cmd: python src/models/training.py
+    deps:
+      - src/models/training.py
+      - Data_spliting/train_data.csv
+      - config.yaml
+   
+
+  testing:
+    cmd: python src/test/testing.py
+    deps:
+      - src/test/testing.py
+      - Data_spliting/test_data.csv
+      - Models/production_rf_model.pkl
+      - Models/scaler.pkl
+      - config.yaml
+
+  validation:
+    cmd: python src/models/validation.py
+    deps:
+      - src/models/validation.py
+      - Data_spliting/validation_data.csv
+      - Models/production_rf_model.pkl
+      - Models/scaler.pkl
+      - config.yaml

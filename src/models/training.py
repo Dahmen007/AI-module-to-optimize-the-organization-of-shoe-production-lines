@@ -5,7 +5,15 @@ import os
 import yaml
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.preprocessing import StandardScaler 
+from sklearn.preprocessing import StandardScaler # Add this import
+import mlflow
+import mlflow.sklearn
+import os
+
+
+
+
+
 
 def load_config():
     with open("config.yaml", "r") as f:
@@ -50,14 +58,14 @@ def train_model(train_path, model_name):
 
 
 
-    # 2. FEATURE SCALING (The Fix)
+    '''# 2. FEATURE SCALING (The Fix)
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
     
     # Save the scaler so you can use it in testing.py
     joblib.dump(scaler, 'Models/scaler.pkl')
     print("StandardScaler saved to Models/scaler.pkl")
-
+'''
 
 
 
@@ -74,8 +82,34 @@ def train_model(train_path, model_name):
     print(f"Model successfully saved as {model_name}")
 
 
+    '''# 3. Log the Model itself
+    mlflow.sklearn.log_model(model, cfy['model_selection']['chosen_model']+"_model")
+    mlflow.log_params(cfy['model_params'])
+    mlflow.log_param("model_type", cfy['model_selection']['chosen_model']) '''
+
+    # 1. Setup (Put this at the top)
+    mlflow.set_experiment("LeanTex_Model_Development_decision_tree")
+    with mlflow.start_run(run_name="DecisionTree_v5") as run:
+        # Save the Run ID so Testing and Validation can find it
+        os.makedirs("requirements_2", exist_ok=True)
+        with open("requirements_2/run_id_2.txt", "w") as f:
+            f.write(run.info.run_id)
+
+        # 3. Log your training info
+        mlflow.log_param("random_state", cfy['model_params']['random_state'])
+        mlflow.log_param("model_type", cfy['model_selection']['chosen_model'])
+        if cfy['model_selection']['chosen_model'] == "decision_tree":
+            for param, value in cfy['decision_tree_params'].items():
+                mlflow.log_param(param, value)
+
+ 
+
+
+
+
 
 def main():
+
     TRAIN_DATA = 'Data_spliting/train_data.csv'
     MODEL_OUTPUT = 'Models/production_rf_model.pkl'
     

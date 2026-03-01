@@ -1,18 +1,13 @@
-# 2. Model Parameters (n_estimators=100 as we discussed)
-
-
-
-
 
 split_data:
-  train_end: 0.8
-  test_end: 0.1
-  val_end: 0.1
+  train_end: 0.7
+  test_end: 0.2
+
 
 
 model_selection:
   # Choose: "random_forest", "logistic_regression", or "decision_tree"
-  chosen_model: "logistic_regression"
+  chosen_model: "decision_tree"
 
 model_params:
   random_state: 42
@@ -31,4 +26,4 @@ logistic_regression_params:
 
 decision_tree_params:
   criterion: "gini"
-  max_depth: 10
+  max_depth: 80

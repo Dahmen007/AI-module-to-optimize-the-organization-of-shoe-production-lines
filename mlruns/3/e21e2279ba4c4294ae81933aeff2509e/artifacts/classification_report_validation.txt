@@ -1,0 +1,10 @@
+--- TEST PERFORMANCE REPORT ---
+              precision    recall  f1-score   support
+
+           0       0.87      0.91      0.89      3279
+           1       0.33      0.00      0.00       446
+           2       0.45      0.68      0.54       524
+
+    accuracy                           0.79      4249
+   macro avg       0.55      0.53      0.48      4249
+weighted avg       0.76      0.79      0.75      4249
